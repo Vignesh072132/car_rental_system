@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MongoDB API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .success {
+            color: #28a745;
+            background: #d4edda;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .users-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .user-item {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚗 Car Rental System - MongoDB API Test</h1>
+    
+    <div class="container">
+        <h2>📊 API Status</h2>
+        <button onclick="checkAPIStatus()">Check API Status</button>
+        <div id="apiStatus"></div>
+    </div>
+
+    <div class="container">
+        <h2>📝 Create User (Signup)</h2>
+        <input type="email" id="signupEmail" placeholder="Email" value="test@example.com">
+        <input type="text" id="signupUsername" placeholder="Username" value="Test User">
+        <input type="password" id="signupPassword" placeholder="Password" value="password123">
+        <input type="text" id="signupPhone" placeholder="Phone Number" value="9876543210">
+        <input type="text" id="signupAddress" placeholder="Address" value="123 Test Street, Test City">
+        <button onclick="createUser()">Create User</button>
+        <div id="signupResult"></div>
+    </div>
+
+    <div class="container">
+        <h2>🔐 Login User</h2>
+        <input type="email" id="loginEmail" placeholder="Email" value="test@example.com">
+        <input type="password" id="loginPassword" placeholder="Password" value="password123">
+        <button onclick="loginUser()">Login</button>
+        <div id="loginResult"></div>
+    </div>
+
+    <div class="container">
+        <h2>👥 All Users in MongoDB</h2>
+        <button onclick="getAllUsers()">Get All Users</button>
+        <div id="usersResult"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:4000';
+
+        async function checkAPIStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/`);
+                const data = await response.json();
+                document.getElementById('apiStatus').innerHTML = `
+                    <div class="success">
+                        ✅ API Status: ${data.status}<br>
+                        📊 Database: ${data.database}<br>
+                        🔗 Message: ${data.message}
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('apiStatus').innerHTML = `
+                    <div class="error">❌ API Error: ${error.message}</div>
+                `;
+            }
+        }
+
+        async function createUser() {
+            const userData = {
+                email: document.getElementById('signupEmail').value,
+                username: document.getElementById('signupUsername').value,
+                password: document.getElementById('signupPassword').value,
+                phoneNumber: document.getElementById('signupPhone').value,
+                userAddress: document.getElementById('signupAddress').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/api/createuser`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('signupResult').innerHTML = `
+                        <div class="success">
+                            ✅ User Created Successfully!<br>
+                            📧 Email: ${data.user.email}<br>
+                            👤 Username: ${data.user.username}<br>
+                            📱 Phone: ${data.user.phoneNumber}<br>
+                            🏠 Address: ${data.user.userAddress}<br>
+                            🆔 MongoDB ID: ${data.user.id}
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('signupResult').innerHTML = `
+                        <div class="error">❌ ${data.message}</div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('signupResult').innerHTML = `
+                    <div class="error">❌ Error: ${error.message}</div>
+                `;
+            }
+        }
+
+        async function loginUser() {
+            const loginData = {
+                email: document.getElementById('loginEmail').value,
+                password: document.getElementById('loginPassword').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/api/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('loginResult').innerHTML = `
+                        <div class="success">
+                            ✅ Login Successful!<br>
+                            📧 Email: ${data.user.email}<br>
+                            👤 Username: ${data.user.username}<br>
+                            📱 Phone: ${data.user.phoneNumber}<br>
+                            🏠 Address: ${data.user.userAddress}<br>
+                            🆔 MongoDB ID: ${data.user.id}
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('loginResult').innerHTML = `
+                        <div class="error">❌ ${data.message}</div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('loginResult').innerHTML = `
+                    <div class="error">❌ Error: ${error.message}</div>
+                `;
+            }
+        }
+
+        async function getAllUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/api/users`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let usersHTML = `<div class="success">✅ Found ${data.count} users in MongoDB:</div>`;
+                    usersHTML += '<div class="users-list">';
+                    
+                    data.users.forEach(user => {
+                        usersHTML += `
+                            <div class="user-item">
+                                <strong>📧 ${user.email}</strong><br>
+                                👤 Username: ${user.username}<br>
+                                📱 Phone: ${user.phoneNumber}<br>
+                                🏠 Address: ${user.useraddrees}<br>
+                                🆔 ID: ${user._id}<br>
+                                📅 Created: ${new Date(user.createdAt || user._id).toLocaleString()}
+                            </div>
+                        `;
+                    });
+                    
+                    usersHTML += '</div>';
+                    document.getElementById('usersResult').innerHTML = usersHTML;
+                } else {
+                    document.getElementById('usersResult').innerHTML = `
+                        <div class="error">❌ ${data.message}</div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('usersResult').innerHTML = `
+                    <div class="error">❌ Error: ${error.message}</div>
+                `;
+            }
+        }
+
+        // Check API status on page load
+        window.onload = function() {
+            checkAPIStatus();
+        };
+    </script>
+</body>
+</html>
